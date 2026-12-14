@@ -434,87 +434,30 @@ function updateEcoMetrics() {
 /**
  * Update Hybrid Solar System (Panels kW + Inverter kVA + Battery kWh + Turnkey Cost & ROI Payback)
  */
+function readSolarSettings() {
+    const result = {...SOLAR_DEFAULTS};
+    for (const key of Object.keys(result)) {
+        const el = document.getElementById('solarSetting-'+key);
+        if (el && el.value !== '' && el.checkValidity()) result[key] = Number(el.value)/(el.dataset.percent ? 100 : 1);
+    }
+    return result;
+}
 function updateSolarEstimates() {
-    const totalMonthlyKwh = appliances.reduce((acc, a) => acc + parseFloat(a.monthlyKwh), 0);
-    const monthlyCost = appliances.reduce((acc, a) => acc + parseFloat(a.monthlyCost), 0);
-    const dailyKwhNeeded = totalMonthlyKwh / 30;
-
-    // Active Peak Wattage draw across appliances
-    const peakWatts = appliances.reduce((acc, a) => acc + (a.wattage * a.quantity), 0);
-
-    // 1. Solar PV Panel Array capacity (kWp)
-    const recommendedKwVal = (dailyKwhNeeded / 4.5) * 1.25;
-    const recommendedKw = recommendedKwVal.toFixed(1);
-
-    // 2. Inverter Rating (kVA) (Standard sizes starting at 1.0 kVA minimum up to 100 kVA...)
-    const STANDARD_INVERTERS = [1.0, 1.5, 2.5, 3.5, 5.0, 7.5, 10.0, 15.0, 20.0, 30.0, 40.0, 50.0, 60.0, 80.0, 100.0];
-    const rawInverterNeeded = (peakWatts * 1.25) / 1000;
-    let inverterKvaVal = STANDARD_INVERTERS.find(v => v >= rawInverterNeeded);
-    if (!inverterKvaVal) {
-        inverterKvaVal = Math.ceil(rawInverterNeeded / 5) * 5;
-    }
-    const inverterKva = inverterKvaVal.toFixed(1);
-
-    // 3. Lithium Battery Storage Capacity (kWh) (Modular scale starting at 2.5 kWh minimum up to 150 kWh...)
-    const STANDARD_BATTERIES = [2.5, 3.5, 5.0, 7.5, 10.0, 15.0, 20.0, 30.0, 40.0, 50.0, 60.0, 80.0, 100.0, 120.0, 150.0];
-    const rawBatteryNeeded = dailyKwhNeeded * 0.5;
-    let batteryKwhVal = STANDARD_BATTERIES.find(v => v >= rawBatteryNeeded);
-    if (!batteryKwhVal) {
-        batteryKwhVal = Math.ceil(rawBatteryNeeded / 5) * 5;
-    }
-    const batteryKwh = batteryKwhVal.toFixed(1);
-
-    // 4. Complete Turnkey System Setup Cost ($ USD equivalent base)
-    // Scale pricing tiers for Plug-and-Play Micro Kits vs Standard Fixed Installations
-    let panelRateUSD = 250;
-    let inverterRateUSD = 180;
-    let batteryRateUSD = 280;
-    let bosLaborUSD = 400;
-
-    if (dailyKwhNeeded < 1.0) {
-        // Plug-and-Play Micro Solar Kit tier (< 1.0 kWh/day)
-        panelRateUSD = 220;
-        inverterRateUSD = 140;
-        batteryRateUSD = 220;
-        bosLaborUSD = 60;
-    } else if (dailyKwhNeeded < 2.5) {
-        // Small Residential System tier (< 2.5 kWh/day)
-        bosLaborUSD = 180;
-    } else if (dailyKwhNeeded < 5.0) {
-        // Medium Residential System tier
-        bosLaborUSD = 300;
+    const s = readSolarSettings();
+    const r = estimateSolar(appliances,s,currentRate,currentUsdExchange || 1);
+    const values = {
+        solarKw: r.pv.toFixed(1)+' kWp',
+        solarInverter: r.inverter.toFixed(1)+' kVA',
+        solarBattery: r.battery.toFixed(1)+' kWh',
+        solarCost: currentCurrency+formatNumber(r.cost.toFixed(0)),
+        solarPayback: r.payback === null ? '(payback unavailable)' : '(~'+r.payback.toFixed(1)+' yrs simple payback)',
+        solarSavings: currentCurrency+formatNumber(r.savings.toFixed(2))+' / mo'
+    };
+    for (const [id,value] of Object.entries(values)) {
+        const el=document.getElementById(id);
+        if(el) el.textContent=value;
     }
 
-    const setupCostUSD = (recommendedKwVal * panelRateUSD) + 
-                         (inverterKvaVal * inverterRateUSD) + 
-                         (batteryKwhVal * batteryRateUSD) + 
-                         bosLaborUSD;
-
-    // Convert setup cost to local currency using country exchange rate
-    const activeExchangeRate = (currentUsdExchange && currentUsdExchange !== 1.0) 
-        ? currentUsdExchange 
-        : getExchangeRateForCurrency(currentCurrency, currentRate);
-
-    const setupCostLocal = setupCostUSD * activeExchangeRate;
-
-    // 5. Estimated 80% monthly bill savings offset & ROI payback period
-    const monthlySavingsLocal = monthlyCost * 0.8;
-    const yearlySavingsLocal = monthlySavingsLocal * 12;
-    const paybackYears = yearlySavingsLocal > 0 ? (setupCostLocal / yearlySavingsLocal).toFixed(1) : 0;
-
-    const kwEl = document.getElementById('solarKw');
-    const inverterEl = document.getElementById('solarInverter');
-    const batteryEl = document.getElementById('solarBattery');
-    const costEl = document.getElementById('solarCost');
-    const paybackEl = document.getElementById('solarPayback');
-    const savingsEl = document.getElementById('solarSavings');
-
-    if (kwEl) kwEl.textContent = `${recommendedKw} kWp`;
-    if (inverterEl) inverterEl.textContent = `${inverterKva} kVA`;
-    if (batteryEl) batteryEl.textContent = `${batteryKwh} kWh`;
-    if (costEl) costEl.textContent = `${currentCurrency}${formatNumber(setupCostLocal.toFixed(0))}`;
-    if (paybackEl) paybackEl.textContent = `(~${paybackYears} yrs payback)`;
-    if (savingsEl) savingsEl.textContent = `${currentCurrency}${formatNumber(monthlySavingsLocal.toFixed(2))} / mo`;
 }
 
 /**
