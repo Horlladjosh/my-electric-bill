@@ -111,7 +111,7 @@ function setupEventListeners() {
                 currentCo2Factor = co2 || 0.38;
                 currentUsdExchange = usdEx || 1.0;
                 document.getElementById('electricityRate').value = rate;
-                document.getElementById('currencySymbol').textContent = currency;
+
                 const rateSymEl = document.getElementById('rateCurrencySymbol');
                 if (rateSymEl) rateSymEl.textContent = currency;
                 
@@ -196,6 +196,7 @@ function addApplianceFromForm() {
     }
 
     if (!Number.isFinite(wattage) || hours > 24 || !Number.isInteger(quantity) || quantity < 1) return;
+    const savedEditId = editingApplianceId;
     if (editingApplianceId !== null) {
         const item = appliances.find(a => a.id === editingApplianceId);
         if (item) Object.assign(item, {name, wattage, hoursPerDay: hours, quantity});
@@ -205,10 +206,26 @@ function addApplianceFromForm() {
         createAndAddAppliance(name, wattage, hours, quantity);
     }
     resetApplianceForm();
+    if (savedEditId !== null) returnToAppliance(savedEditId);
+}
+
+function returnToAppliance(id) {
+    const row = document.getElementById(`appliance-row-${id}`);
+    if (!row) return;
+    row.querySelector('.appliance-action')?.focus({preventScroll: true});
+    row.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+
+function cancelApplianceEdit() {
+    const id = editingApplianceId;
+    resetApplianceForm();
+    if (id !== null) returnToAppliance(id);
 }
 
 function resetApplianceForm() {
     editingApplianceId = null;
+    document.getElementById('applianceFormTitle').textContent = 'Add Appliance';
+    document.querySelectorAll('.appliance-row-editing').forEach(row => row.classList.remove('appliance-row-editing'));
     const typeSelect = document.getElementById('applianceType');
     document.getElementById('applianceSubmit').textContent = '+ Add Appliance';
     document.getElementById('applianceCancel').hidden = true;
@@ -238,9 +255,13 @@ function editAppliance(id) {
     }
     document.getElementById('hoursValue').textContent = item.hoursPerDay;
     document.getElementById('quantityValue').textContent = item.quantity;
-    document.getElementById('applianceSubmit').textContent = 'Save changes';
+    document.getElementById('applianceFormTitle').textContent = 'Edit Appliance';
+    document.getElementById('applianceSubmit').textContent = 'Save Changes';
     document.getElementById('applianceCancel').hidden = false;
-    document.getElementById('wattage').focus();
+    document.querySelectorAll('.appliance-row-editing').forEach(row => row.classList.remove('appliance-row-editing'));
+    document.getElementById(`appliance-row-${id}`)?.classList.add('appliance-row-editing');
+    document.getElementById('applianceFormTitle').focus({preventScroll: true});
+    document.getElementById('applianceFormCard').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 
 /**
@@ -381,7 +402,7 @@ function renderAppliancesList() {
                 ${appliances.map(app => {
                     const tipText = getTipForAppliance(app);
                     return `
-                        <tr>
+                        <tr id="appliance-row-${app.id}" class="${editingApplianceId === app.id ? 'appliance-row-editing' : ''}">
                             <td>
                                 <div class="appliance-name-cell">
                                     ${escapeHtml(app.name)}${app.quantity > 1 ? ` (×${app.quantity})` : ''} <span class="tip-icon" data-tooltip="${escapeHtml(tipText)}">i</span>
@@ -632,7 +653,7 @@ function loadSavedState() {
 
         if (savedCurrency) {
             currentCurrency = savedCurrency;
-            document.getElementById('currencySymbol').textContent = currentCurrency;
+
             const rateSymEl = document.getElementById('rateCurrencySymbol');
             if (rateSymEl) rateSymEl.textContent = currentCurrency;
         }
@@ -658,7 +679,7 @@ function loadSavedState() {
         if (restoredCountry && savedCurrency === '¥') {
             currentCurrency = restoredCountry.currency;
             currentUsdExchange = restoredCountry.usdExchange;
-            document.getElementById('currencySymbol').textContent = currentCurrency;
+
             document.getElementById('rateCurrencySymbol').textContent = currentCurrency;
         }
         // Sync dropdown selection if matching country exists

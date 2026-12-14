@@ -1758,3 +1758,13 @@ body.menu-open {
 .tariff-note { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .tariff-tip { border: 0; padding: 0; margin-left: 0; flex-shrink: 0; }
 @media (max-width: 480px) { .table-scroll { overflow-x: auto; } .appliance-table th, .appliance-table td { padding: 7px 6px; } .appliance-action { width: 32px; height: 36px; flex-basis: 32px; } }
+
+/* Appliance editing state */
+#applianceFormCard { scroll-margin-top: 88px; }
+.appliance-form-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.appliance-cancel-link { border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: .8rem; text-decoration: underline; cursor: pointer; padding: 4px; }
+.appliance-cancel-link[hidden] { display: none !important; }
+.appliance-cancel-link:hover { color: var(--text-primary); }
+.appliance-table .appliance-row-editing td { background: var(--accent-bg); }
+.appliance-table .appliance-row-editing td:first-child { box-shadow: inset 3px 0 var(--accent-color); }
+.appliance-table tr[id] { scroll-margin-top: 88px; }

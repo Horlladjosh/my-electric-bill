@@ -106,7 +106,7 @@
             <div class="card">
                 <div class="card-header">
                     <h3 class="card-title">Electricity Rate</h3>
-                    <span id="currencySymbol" style="font-weight: 600; color: var(--text-primary);">$</span>
+
                 </div>
                 
                 <div class="form-group">
@@ -127,8 +127,8 @@
             </div>
 
             <!-- 2. Add Appliance Form -->
-            <div class="card">
-                <h3 class="card-title" style="margin-bottom: 10px;">Add Appliance</h3>
+            <div class="card" id="applianceFormCard">
+                <div class="appliance-form-heading"><h3 class="card-title" id="applianceFormTitle" tabindex="-1" aria-live="polite">Add Appliance</h3><button type="button" id="applianceCancel" class="appliance-cancel-link" hidden onclick="cancelApplianceEdit()">Cancel</button></div>
 
                 <div class="form-group">
                     <label for="applianceType">Appliance Preset</label>
@@ -176,7 +176,7 @@
                 </div>
 
                 <button type="button" class="btn btn-primary btn-block" id="applianceSubmit" onclick="addApplianceFromForm()">+ Add Appliance</button>
-                <button type="button" id="applianceCancel" class="btn btn-block" hidden onclick="resetApplianceForm()">Cancel edit</button>
+
             </div>
 
             <!-- 3. Compact Added Appliances Table -->
