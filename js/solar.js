@@ -13,5 +13,5 @@ function estimateSolar(loads, settings = {}, rate = 0.16, exchange = 1) {
     const micro = daily<1;
     const cost = (pv*(micro?220:250)+inverter*(micro?140:180)+battery*(micro?220:280)+(micro?60:daily<2.5?180:daily<5?300:400))*exchange;
     const savings = daily*30*rate*s.offset;
-    return {daily,pv,inverter,battery,cost,savings,payback:savings>0?cost/(savings*12):null};
+    return {daily,pv,inverter,battery,cost,savings,payback:savings>0?cost/(daily*365*rate*s.offset):null};
 }
