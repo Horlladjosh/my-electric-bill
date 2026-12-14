@@ -124,10 +124,10 @@ function selectDemoAppliance(key, btnEl) {
 
     const r=estimateSolar([{wattage:data.watts,hoursPerDay:data.hours,quantity:data.qty}]);
     const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-    const co2=r.daily*360*0.38;
+    const co2=r.daily*365*0.38;
     setElemText('demoDaily',money(r.daily*0.16));
     setElemText('demoMonthly',money(r.daily*30*0.16));
-    setElemText('demoYearly',money(r.daily*360*0.16));
+    setElemText('demoYearly',money(r.daily*365*0.16));
     setElemText('demoCo2',Math.round(co2).toLocaleString('en-US')+' kg');
     setElemText('demoTrees',Math.ceil(co2/21)+' trees');
     setElemText('demoPv',r.pv.toFixed(1)+' kWp');
