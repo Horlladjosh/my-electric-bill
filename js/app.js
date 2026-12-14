@@ -116,7 +116,7 @@ function setupEventListeners() {
     if (rateInput) {
         rateInput.addEventListener('input', function() {
             const val = parseFloat(this.value);
-            if (val > 0) {
+            if (Number.isFinite(val) && val >= 0) {
                 currentRate = val;
                 recalculateAll();
                 saveState();
@@ -212,11 +212,11 @@ function createAndAddAppliance(name, wattage, hoursPerDay, quantity) {
         wattage: wattage,
         hoursPerDay: hoursPerDay,
         quantity: quantity,
-        dailyKwh: dailyKwh.toFixed(2),
-        monthlyKwh: monthlyKwh.toFixed(2),
-        dailyCost: (dailyKwh * currentRate).toFixed(2),
-        monthlyCost: (monthlyKwh * currentRate).toFixed(2),
-        yearlyCost: (monthlyKwh * 12 * currentRate).toFixed(2)
+        dailyKwh: dailyKwh,
+        monthlyKwh: monthlyKwh,
+        dailyCost: dailyKwh * currentRate,
+        monthlyCost: monthlyKwh * currentRate,
+        yearlyCost: dailyKwh * 365 * currentRate
     };
 
     appliances.push(appliance);
@@ -253,11 +253,11 @@ function recalculateAll() {
         const monthlyKwh = dailyKwh * 30;
         return {
             ...app,
-            dailyKwh: dailyKwh.toFixed(2),
-            monthlyKwh: monthlyKwh.toFixed(2),
-            dailyCost: (dailyKwh * currentRate).toFixed(2),
-            monthlyCost: (monthlyKwh * currentRate).toFixed(2),
-            yearlyCost: (monthlyKwh * 12 * currentRate).toFixed(2)
+            dailyKwh: dailyKwh,
+            monthlyKwh: monthlyKwh,
+            dailyCost: dailyKwh * currentRate,
+            monthlyCost: monthlyKwh * currentRate,
+            yearlyCost: dailyKwh * 365 * currentRate
         };
     });
     updateUI();
@@ -345,7 +345,7 @@ function renderAppliancesList() {
                                 <span class="appliance-sub">${app.wattage}W • ${app.hoursPerDay}h/d</span>
                             </td>
                             <td style="text-align: right; font-weight: 600;">
-                                ${currentCurrency}${formatNumber(app.monthlyCost)}
+                                ${currentCurrency}${formatNumber(app.monthlyCost.toFixed(2))}
                             </td>
                             <td style="text-align: center;">
                                 <button type="button" class="btn-remove-sm" onclick="removeAppliance(${app.id})" title="Remove item">×</button>
@@ -370,7 +370,7 @@ function updateSummaryCards() {
             yearlyCost: acc.yearlyCost + parseFloat(app.yearlyCost),
             monthlyCost: acc.monthlyCost + parseFloat(app.monthlyCost),
             kwhDaily: acc.kwhDaily + kwhD,
-            kwhYearly: acc.kwhYearly + (kwhM * 12),
+            kwhYearly: acc.kwhYearly + (kwhD * 365),
             kwhMonthly: acc.kwhMonthly + kwhM
         };
     }, { dailyCost: 0, yearlyCost: 0, monthlyCost: 0, kwhDaily: 0, kwhYearly: 0, kwhMonthly: 0 });
@@ -400,8 +400,7 @@ function updateSummaryCards() {
  * Update Environmental CO2 Metrics with Real-World Equivalents
  */
 function updateEcoMetrics() {
-    const totalMonthlyKwh = appliances.reduce((acc, a) => acc + parseFloat(a.monthlyKwh), 0);
-    const yearlyKwh = totalMonthlyKwh * 12;
+    const yearlyKwh = appliances.reduce((acc, a) => acc + Number(a.dailyKwh), 0) * 365;
     
     // Emissions in kg CO2 per year based on selected country grid factor
     const yearlyCo2Kg = yearlyKwh * currentCo2Factor;
@@ -472,7 +471,7 @@ function exportCSV() {
     let csv = 'Appliance Name,Quantity,Power (Watts),Hours/Day,Monthly kWh,Monthly Cost (' + currentCurrency + '),Yearly Cost (' + currentCurrency + ')\n';
     
     appliances.forEach(app => {
-        csv += `"${app.name.replace(/"/g, '""')}",${app.quantity},${app.wattage},${app.hoursPerDay},${app.monthlyKwh},${app.monthlyCost},${app.yearlyCost}\n`;
+        csv += `"${app.name.replace(/"/g, '""')}",${app.quantity},${app.wattage},${app.hoursPerDay},${app.monthlyKwh.toFixed(2)},${app.monthlyCost.toFixed(2)},${app.yearlyCost.toFixed(2)}\n`;
     });
 
     const totalMonthly = appliances.reduce((a, b) => a + parseFloat(b.monthlyCost), 0).toFixed(2);
@@ -577,7 +576,7 @@ function loadSavedState() {
         const savedUsd = localStorage.getItem('myelectricbill_usd');
         const savedCo2 = localStorage.getItem('myelectricbill_co2');
 
-        if (savedRate) {
+        if (savedRate !== null && Number.isFinite(Number(savedRate)) && Number(savedRate) >= 0) {
             currentRate = parseFloat(savedRate);
             document.getElementById('electricityRate').value = currentRate;
         }
@@ -617,6 +616,7 @@ function loadSavedState() {
 
         if (savedAppliances) {
             appliances = JSON.parse(savedAppliances);
+            recalculateAll();
         }
     } catch(e) {}
 }
