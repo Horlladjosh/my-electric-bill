@@ -297,13 +297,13 @@
                 <details style="margin-top:12px">
                     <summary style="cursor:pointer">Advanced Solar Settings</summary>
                     <div style="padding-top:12px">
-                    <div class="form-group"><label for="solarSetting-sun">Peak sun hours</label><input class="input-control" type="number" id="solarSetting-sun" value="4.5" min="0.5" max="10" step="0.1"  oninput="updateSolarEstimates()"></div>
+                    <div class="form-group"><label for="solarSetting-sun">Peak sun hours (country average)</label><input class="input-control" type="number" id="solarSetting-sun" value="4.5" min="0.5" max="10" step="0.1"  oninput="updateSolarEstimates()"></div>
 <div class="form-group"><label for="solarSetting-efficiency">Solar system efficiency (%)</label><input class="input-control" type="number" id="solarSetting-efficiency" value="80" min="30" max="100" step="1" data-percent="true" oninput="updateSolarEstimates()"></div>
 <div class="form-group"><label for="solarSetting-usable">Usable battery capacity (%)</label><input class="input-control" type="number" id="solarSetting-usable" value="80" min="10" max="100" step="1" data-percent="true" oninput="updateSolarEstimates()"></div>
 <div class="form-group"><label for="solarSetting-batteryEfficiency">Battery discharge efficiency (%)</label><input class="input-control" type="number" id="solarSetting-batteryEfficiency" value="90" min="50" max="100" step="1" data-percent="true" oninput="updateSolarEstimates()"></div>
 <div class="form-group"><label for="solarSetting-powerFactor">Inverter load power factor</label><input class="input-control" type="number" id="solarSetting-powerFactor" value="0.8" min="0.5" max="1" step="0.05"  oninput="updateSolarEstimates()"></div>
 <div class="form-group"><label for="solarSetting-offset">Assumed grid bill offset (%)</label><input class="input-control" type="number" id="solarSetting-offset" value="80" min="0" max="100" step="1" data-percent="true" oninput="updateSolarEstimates()"></div>
-                    <button type="button" class="input-control" onclick="this.closest('details').querySelectorAll('input').forEach(el=>el.value=el.defaultValue);updateSolarEstimates()">Reset advanced settings</button>
+                    <button type="button" class="input-control" onclick="this.closest('details').querySelectorAll('input').forEach(el=>el.value=el.defaultValue);updateSolarEstimates()">Reset advanced settings</button><p class="appliance-sub">Sunlight defaults: World Bank / Solargis 2020 national average GHI. Adjust for your local conditions.</p>
                     </div>
                 </details>
                 <p class="input-hint">Preliminary estimates only. Costs and savings vary by location, usage and installation; simple payback excludes maintenance and battery replacement.</p>
