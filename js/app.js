@@ -587,7 +587,7 @@ async function fetchLiveExchangeRates() {
             if (data && data.rates) {
                 const liveRates = data.rates;
                 const currencyCodeMap = {
-                    '₦': 'NGN', '£': 'GBP', '€': 'EUR', '₹': 'INR', '¥': 'JPY',
+                    '₦': 'NGN', '£': 'GBP', '€': 'EUR', '₹': 'INR', '¥': 'JPY', 'CN¥': 'CNY', 'JP¥': 'JPY', '$': 'USD', 'CA$': 'CAD', 'RM': 'MYR', 'Rp': 'IDR', '₱': 'PHP', '฿': 'THB',
                     'R$': 'BRL', 'Mex$': 'MXN', 'R': 'ZAR', 'A$': 'AUD', 'C$': 'CAD',
                     'CHF': 'CHF', 'kr': 'SEK', 'zł': 'PLN', '₺': 'TRY',
                     'S$': 'SGD', 'HK$': 'HKD', 'NZ$': 'NZD', 'AED': 'AED', 'SAR': 'SAR',
@@ -598,6 +598,8 @@ async function fetchLiveExchangeRates() {
                     const code = currencyCodeMap[country.currency] || country.currency;
                     if (liveRates[code]) {
                         country.usdExchange = liveRates[code];
+                        const option = Array.from(document.getElementById('locationSelect').options).find(o => o.value === country.code);
+                        if (option) option.setAttribute('data-usd', country.usdExchange);
                     }
                 });
 
@@ -649,9 +651,16 @@ function loadSavedState() {
         }
 
         const savedCountry = localStorage.getItem('myelectricbill_country');
-        const matches = COUNTRY_DATA.filter(c => c.currency === savedCurrency);
+        const matches = COUNTRY_DATA.filter(c => c.currency === savedCurrency || (savedCurrency === '¥' && ['CN','JP'].includes(c.code)));
         const inferred = matches.find(c => c.co2Factor === Number(savedCo2)) || (matches.length === 1 ? matches[0] : null);
         currentCountryCode = COUNTRY_DATA.some(c => c.code === savedCountry) ? savedCountry : (inferred?.code || (savedCurrency ? '' : 'US'));
+        const restoredCountry = COUNTRY_DATA.find(c => c.code === currentCountryCode);
+        if (restoredCountry && savedCurrency === '¥') {
+            currentCurrency = restoredCountry.currency;
+            currentUsdExchange = restoredCountry.usdExchange;
+            document.getElementById('currencySymbol').textContent = currentCurrency;
+            document.getElementById('rateCurrencySymbol').textContent = currentCurrency;
+        }
         // Sync dropdown selection if matching country exists
         const select = document.getElementById('locationSelect');
         if (select && savedCurrency) {
