@@ -174,7 +174,8 @@
                     <input type="range" id="quantity" min="1" max="20" step="1" value="1">
                 </div>
 
-                <button type="button" class="btn btn-primary btn-block" onclick="addApplianceFromForm()">+ Add Appliance</button>
+                <button type="button" class="btn btn-primary btn-block" id="applianceSubmit" onclick="addApplianceFromForm()">+ Add Appliance</button>
+                <button type="button" id="applianceCancel" class="btn btn-block" hidden onclick="resetApplianceForm()">Cancel edit</button>
             </div>
 
             <!-- 3. Compact Added Appliances Table -->
