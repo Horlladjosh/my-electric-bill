@@ -3,6 +3,12 @@
  */
 
 let appliances = [];
+let currentCountryCode = 'US';
+function applyCountrySun() {
+    const el = document.getElementById('solarSetting-sun');
+    const sun = COUNTRY_DATA.find(c => c.code === currentCountryCode)?.peakSunHours ?? SOLAR_DEFAULTS.sun;
+    if (el) { el.defaultValue = String(sun); el.value = String(sun); }
+}
 let currentRate = 0.16;
 let currentCurrency = '$';
 let currentCo2Factor = 0.38; // kg CO2 per kWh default (US average)
@@ -12,6 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initCountryDropdown();
     initTheme();
     loadSavedState();
+    applyCountrySun();
     setupEventListeners();
     initGlobalTooltips();
     updateUI();
@@ -96,6 +103,8 @@ function setupEventListeners() {
             const usdEx = parseFloat(selected.getAttribute('data-usd'));
 
             if (rate && currency) {
+                currentCountryCode = this.value;
+                applyCountrySun();
                 currentRate = rate;
                 currentCurrency = currency;
                 currentCo2Factor = co2 || 0.38;
@@ -434,7 +443,7 @@ function updateEcoMetrics() {
  * Update Hybrid Solar System (Panels kW + Inverter kVA + Battery kWh + Turnkey Cost & ROI Payback)
  */
 function readSolarSettings() {
-    const result = {...SOLAR_DEFAULTS};
+    const result = {...SOLAR_DEFAULTS, sun: COUNTRY_DATA.find(c => c.code === currentCountryCode)?.peakSunHours ?? SOLAR_DEFAULTS.sun};
     for (const key of Object.keys(result)) {
         const el = document.getElementById('solarSetting-'+key);
         if (el && el.value !== '' && el.checkValidity()) result[key] = Number(el.value)/(el.dataset.percent ? 100 : 1);
@@ -507,6 +516,7 @@ function copyEmail(e) {
 function saveState() {
     try {
         localStorage.setItem('myelectricbill_appliances', JSON.stringify(appliances));
+        localStorage.setItem('myelectricbill_country', currentCountryCode);
         localStorage.setItem('myelectricbill_rate', currentRate.toString());
         localStorage.setItem('myelectricbill_currency', currentCurrency);
         localStorage.setItem('myelectricbill_usd', currentUsdExchange.toString());
@@ -601,11 +611,15 @@ function loadSavedState() {
             if (match && match.co2Factor) currentCo2Factor = match.co2Factor;
         }
 
+        const savedCountry = localStorage.getItem('myelectricbill_country');
+        const matches = COUNTRY_DATA.filter(c => c.currency === savedCurrency);
+        const inferred = matches.find(c => c.co2Factor === Number(savedCo2)) || (matches.length === 1 ? matches[0] : null);
+        currentCountryCode = COUNTRY_DATA.some(c => c.code === savedCountry) ? savedCountry : (inferred?.code || (savedCurrency ? '' : 'US'));
         // Sync dropdown selection if matching country exists
         const select = document.getElementById('locationSelect');
         if (select && savedCurrency) {
             for (let i = 0; i < select.options.length; i++) {
-                if (select.options[i].getAttribute('data-currency') === savedCurrency) {
+                if (select.options[i].value === currentCountryCode) {
                     select.selectedIndex = i;
                     const matchedCo2 = parseFloat(select.options[i].getAttribute('data-co2'));
                     if (matchedCo2) currentCo2Factor = matchedCo2;
