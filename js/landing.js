@@ -3,6 +3,7 @@
  */
 document.addEventListener('DOMContentLoaded', () => {
     initLandingTheme();
+    selectDemoAppliance("ac", document.querySelector(".demo-pill-btn.active"));
 });
 
 function initLandingTheme() {
@@ -121,16 +122,20 @@ function selectDemoAppliance(key, btnEl) {
         if (el) el.textContent = txt;
     };
 
-    setElemText('demoDaily', data.dailyCost);
-    setElemText('demoMonthly', data.monthlyCost);
-    setElemText('demoYearly', data.yearlyCost);
-    setElemText('demoCo2', data.co2);
-    setElemText('demoTrees', data.trees);
-    setElemText('demoPv', data.pv);
-    setElemText('demoInverter', data.inverter);
-    setElemText('demoBattery', data.battery);
-    setElemText('demoSetup', data.setup);
-    setElemText('demoPayback', `(${data.payback} payback)`);
+    const r=estimateSolar([{wattage:data.watts,hoursPerDay:data.hours,quantity:data.qty}]);
+    const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const co2=r.daily*360*0.38;
+    setElemText('demoDaily',money(r.daily*0.16));
+    setElemText('demoMonthly',money(r.daily*30*0.16));
+    setElemText('demoYearly',money(r.daily*360*0.16));
+    setElemText('demoCo2',Math.round(co2).toLocaleString('en-US')+' kg');
+    setElemText('demoTrees',Math.ceil(co2/21)+' trees');
+    setElemText('demoPv',r.pv.toFixed(1)+' kWp');
+    setElemText('demoInverter',r.inverter.toFixed(1)+' kVA');
+    setElemText('demoBattery',r.battery.toFixed(1)+' kWh');
+    setElemText('demoSetup','$'+Math.round(r.cost).toLocaleString('en-US'));
+    setElemText('demoPayback',r.payback===null?'(payback unavailable)':'('+r.payback.toFixed(1)+' yrs payback)');
+
 }
 
 /**
