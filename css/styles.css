@@ -1743,3 +1743,18 @@ body.menu-open {
         font-size: 0.82rem;
     }
 }
+
+/* Compact appliance actions and tariff notice */
+.appliance-table th, .appliance-table td { padding: 8px 9px; }
+.appliance-table .appliance-sub, .appliance-usage { white-space: nowrap; }
+.appliance-table .appliance-actions-cell, .appliance-table .appliance-actions-heading { width: 1%; padding-left: 3px; padding-right: 5px; }
+.appliance-actions { display: flex; align-items: center; gap: 2px; flex-wrap: nowrap; }
+.appliance-action { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 30px; width: 30px; height: 32px; padding: 5px; border: 0; border-radius: 5px; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.appliance-action svg { width: 16px; height: 16px; }
+.appliance-action:hover { background: var(--border-color); color: var(--text-primary); }
+.appliance-action-delete:hover { color: #ef4444; }
+.appliance-action:focus-visible, .tariff-tip:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.action-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tariff-note { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.tariff-tip { border: 0; padding: 0; margin-left: 0; flex-shrink: 0; }
+@media (max-width: 480px) { .table-scroll { overflow-x: auto; } .appliance-table th, .appliance-table td { padding: 7px 6px; } .appliance-action { width: 32px; height: 36px; flex-basis: 32px; } }
