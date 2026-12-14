@@ -3,6 +3,7 @@
  */
 
 let appliances = [];
+let editingApplianceId = null;
 let currentCountryCode = 'US';
 function applyCountrySun() {
     const el = document.getElementById('solarSetting-sun');
@@ -194,8 +195,23 @@ function addApplianceFromForm() {
         return;
     }
 
-    createAndAddAppliance(name, wattage, hours, quantity);
+    if (!Number.isFinite(wattage) || hours > 24 || !Number.isInteger(quantity) || quantity < 1) return;
+    if (editingApplianceId !== null) {
+        const item = appliances.find(a => a.id === editingApplianceId);
+        if (item) Object.assign(item, {name, wattage, hoursPerDay: hours, quantity});
+        recalculateAll();
+        saveState();
+    } else {
+        createAndAddAppliance(name, wattage, hours, quantity);
+    }
+    resetApplianceForm();
+}
 
+function resetApplianceForm() {
+    editingApplianceId = null;
+    const typeSelect = document.getElementById('applianceType');
+    document.getElementById('applianceSubmit').textContent = '+ Add Appliance';
+    document.getElementById('applianceCancel').hidden = true;
     // Reset Form fields
     typeSelect.selectedIndex = 0;
     document.getElementById('customName').value = '';
@@ -206,6 +222,25 @@ function addApplianceFromForm() {
     document.getElementById('hoursValue').textContent = '6';
     document.getElementById('quantity').value = 1;
     document.getElementById('quantityValue').textContent = '1';
+}
+
+function editAppliance(id) {
+    const item = appliances.find(a => a.id === id);
+    if (!item) return;
+    editingApplianceId = id;
+    const select = document.getElementById('applianceType');
+    const preset = Array.from(select.options).some(o => o.value === item.name && o.value !== 'Custom');
+    select.value = preset ? item.name : 'Custom';
+    document.getElementById('customNameGroup').style.display = preset ? 'none' : 'block';
+    document.getElementById('customName').value = preset ? '' : item.name;
+    for (const [key, value] of Object.entries({wattage:item.wattage,hoursPerDay:item.hoursPerDay,quantity:item.quantity})) {
+        document.getElementById(key).value = value;
+    }
+    document.getElementById('hoursValue').textContent = item.hoursPerDay;
+    document.getElementById('quantityValue').textContent = item.quantity;
+    document.getElementById('applianceSubmit').textContent = 'Save changes';
+    document.getElementById('applianceCancel').hidden = false;
+    document.getElementById('wattage').focus();
 }
 
 /**
@@ -237,6 +272,7 @@ function createAndAddAppliance(name, wattage, hoursPerDay, quantity) {
  * Remove an appliance by ID
  */
 function removeAppliance(id) {
+    if (editingApplianceId === id) resetApplianceForm();
     appliances = appliances.filter(a => a.id !== id);
     saveState();
     updateUI();
@@ -247,6 +283,7 @@ function removeAppliance(id) {
  */
 function clearAllAppliances() {
     if (confirm('Are you sure you want to clear all appliances?')) {
+        resetApplianceForm();
         appliances = [];
         saveState();
         updateUI();
@@ -337,7 +374,7 @@ function renderAppliancesList() {
                     <th>Appliance</th>
                     <th>Usage</th>
                     <th style="text-align: right;">Cost/mo</th>
-                    <th style="width: 24px;"></th>
+                    <th style="width: 56px;"></th>
                 </tr>
             </thead>
             <tbody>
@@ -357,7 +394,7 @@ function renderAppliancesList() {
                                 ${currentCurrency}${formatNumber(app.monthlyCost.toFixed(2))}
                             </td>
                             <td style="text-align: center;">
-                                <button type="button" class="btn-remove-sm" onclick="removeAppliance(${app.id})" title="Remove item">×</button>
+                                <button type="button" class="btn-remove-sm" onclick="editAppliance(${app.id})" title="Edit item" aria-label="Edit appliance">✎</button> <button type="button" class="btn-remove-sm" onclick="removeAppliance(${app.id})" title="Remove item" aria-label="Remove appliance">×</button>
                             </td>
                         </tr>
                     `;
