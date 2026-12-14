@@ -372,9 +372,9 @@ function renderAppliancesList() {
             <thead>
                 <tr>
                     <th>Appliance</th>
-                    <th>Usage</th>
+                    <th class="appliance-usage">Usage/day</th>
                     <th style="text-align: right;">Cost/mo</th>
-                    <th style="width: 56px;"></th>
+                    <th class="appliance-actions-heading"><span class="action-sr-only">Actions</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -388,13 +388,13 @@ function renderAppliancesList() {
                                 </div>
                             </td>
                             <td>
-                                <span class="appliance-sub">${app.wattage}W • ${app.hoursPerDay}h/d</span>
+                                <span class="appliance-sub">${app.wattage}W • ${app.hoursPerDay}h</span>
                             </td>
                             <td style="text-align: right; font-weight: 600;">
                                 ${currentCurrency}${formatNumber(app.monthlyCost.toFixed(2))}
                             </td>
-                            <td style="text-align: center;">
-                                <button type="button" class="btn-remove-sm" onclick="editAppliance(${app.id})" title="Edit item" aria-label="Edit appliance">✎</button> <button type="button" class="btn-remove-sm" onclick="removeAppliance(${app.id})" title="Remove item" aria-label="Remove appliance">×</button>
+                            <td class="appliance-actions-cell">
+                                <div class="appliance-actions"><button type="button" class="appliance-action" onclick="editAppliance(${app.id})" title="Edit item" aria-label="Edit appliance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l5-1L21 7l-5-5L4 14z"/></svg></button><button type="button" class="appliance-action appliance-action-delete" onclick="removeAppliance(${app.id})" title="Remove item" aria-label="Remove appliance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div>
                             </td>
                         </tr>
                     `;
@@ -771,6 +771,9 @@ function initGlobalTooltips() {
         }
     }, true);
 
+    document.body.addEventListener('focusin', e => { if (e.target.matches('.tip-icon')) positionAndShow(e.target); });
+    document.body.addEventListener('focusout', e => { if (e.target.matches('.tip-icon')) hide(); });
+    document.body.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
     window.addEventListener('scroll', hide, { passive: true });
     window.addEventListener('resize', hide, { passive: true });
 }
