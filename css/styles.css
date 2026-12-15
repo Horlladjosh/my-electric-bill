@@ -1768,3 +1768,8 @@ body.menu-open {
 .appliance-table .appliance-row-editing td { background: var(--accent-bg); }
 .appliance-table .appliance-row-editing td:first-child { box-shadow: inset 3px 0 var(--accent-color); }
 .appliance-table tr[id] { scroll-margin-top: 88px; }
+
+/* Keep numeric and usage columns compact; give appliance names remaining space. */
+.appliance-table .appliance-cost, .appliance-table th.appliance-usage, .appliance-table td:nth-child(2) { width: 1%; white-space: nowrap; }
+.appliance-table .appliance-cost { font-variant-numeric: tabular-nums; padding-left: 6px; padding-right: 6px; }
+.appliance-table td:first-child { overflow-wrap: anywhere; }
