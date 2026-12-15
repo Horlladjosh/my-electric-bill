@@ -131,7 +131,7 @@ function updateCharts(appliances, currencySymbol) {
                                         const val = context.raw || 0;
                                         const total = context.dataset.data.reduce((a, b) => a + b, 0);
                                         const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
-                                        return ` Cost: ${currencySymbol}${val.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} (${pct}%)`;
+                                        return ` Cost: ${typeof currentCurrency !== 'undefined' ? currentCurrency : currencySymbol}${val.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} (${pct}%)`;
                                     }
                                 }
                             }
@@ -236,8 +236,8 @@ function renderFallbackAnalytics(appliances, currencySymbol) {
                 return `
                     <div style="margin-bottom: 8px;">
                         <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                            <span><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${color}; margin-right:6px;"></span>${app.name}</span>
-                            <span style="font-weight:600;">${currencySymbol}${cost.toFixed(2)} (${pct}%)</span>
+                            <span><span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${color}; margin-right:6px;"></span>${escapeHtml(app.name)}</span>
+                            <span style="font-weight:600;">${escapeHtml(currencySymbol)}${cost.toFixed(2)} (${pct}%)</span>
                         </div>
                         <div style="width: 100%; height: 6px; background: rgba(128,128,128,0.2); border-radius: 3px; overflow: hidden;">
                             <div style="width: ${pct}%; height: 100%; background: ${color}; transition: width 0.3s ease;"></div>
