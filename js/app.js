@@ -65,7 +65,7 @@ function updateThemeIcons(isLightMode) {
 }
 
 function initTheme() {
-    const savedTheme = localStorage.getItem('theme');
+    let savedTheme; try { savedTheme = localStorage.getItem('theme'); } catch(e) {}
     const isLight = savedTheme !== 'dark';
     if (isLight) {
         document.body.classList.add('light-mode');
@@ -78,7 +78,7 @@ function initTheme() {
 function toggleTheme() {
     document.body.classList.toggle('light-mode');
     const isLightMode = document.body.classList.contains('light-mode');
-    localStorage.setItem('theme', isLightMode ? 'light' : 'dark');
+    try { localStorage.setItem('theme', isLightMode ? 'light' : 'dark'); } catch(e) {}
     updateThemeIcons(isLightMode);
     if (typeof refreshChartTheme === 'function') {
         refreshChartTheme();
@@ -95,6 +95,7 @@ function setupEventListeners() {
         locationSelect.addEventListener('change', function() {
             if (this.value === 'CUSTOM') {
                 document.getElementById('electricityRate').focus();
+                this.options[this.selectedIndex].textContent = 'Custom Tariff / Rate (' + currentCurrency + ')';
                 return;
             }
             const selected = this.options[this.selectedIndex];
@@ -133,6 +134,8 @@ function setupEventListeners() {
             }
         });
     }
+
+    rateInput?.addEventListener('blur', function() { if (this.value === '' || !Number.isFinite(Number(this.value)) || Number(this.value)<0) this.value = currentRate; });
 
     // Form Sliders
     const hoursInput = document.getElementById('hoursPerDay');
@@ -362,16 +365,16 @@ function updateUI() {
  */
 function getTipForAppliance(app) {
     const name = app.name.toLowerCase();
-    if (name.includes('ac') || name.includes('air conditioner')) {
-        return 'Setting AC to 24°C (75°F) saves up to 24% on cooling energy.';
+    if (/\bac\b/.test(name) || name.includes('air conditioner')) {
+        return 'When comfortable and safe, raise the cooling setpoint and clean filters regularly.';
     }
     if (name.includes('light') || name.includes('bulb')) {
-        return 'Switch to LED bulbs to reduce lighting electricity by up to 80%.';
+        return 'Replace incandescent bulbs with equivalent-brightness LEDs where applicable.';
     }
     if (app.wattage >= 1000) {
         return `High power consumption (${app.wattage}W). Use off-peak hours if available.`;
     }
-    return 'Unplug when idle to prevent phantom standby power consumption.';
+    return 'Switch off nonessential equipment when not in use, where safe.';
 }
 
 /**
@@ -407,7 +410,7 @@ function renderAppliancesList() {
                         <tr id="appliance-row-${app.id}" class="${editingApplianceId === app.id ? 'appliance-row-editing' : ''}">
                             <td>
                                 <div class="appliance-name-cell">
-                                    ${escapeHtml(app.name)}${app.quantity > 1 ? ` (×${app.quantity})` : ''} <span class="tip-icon" data-tooltip="${escapeHtml(tipText)}">i</span>
+                                    ${escapeHtml(app.name)}${app.quantity > 1 ? ` (×${app.quantity})` : ''} <span class="tip-icon" tabindex="0" aria-label="${escapeHtml(tipText)}" data-tooltip="${escapeHtml(tipText)}">i</span>
                                 </div>
                             </td>
                             <td>
@@ -540,7 +543,7 @@ function exportCSV() {
     let csv = 'Appliance Name,Quantity,Power (Watts),Hours/Day,Monthly kWh,Monthly Cost (' + currentCurrency + '),Yearly Cost (' + currentCurrency + ')\n';
     
     appliances.forEach(app => {
-        csv += `"${app.name.replace(/"/g, '""')}",${app.quantity},${app.wattage},${app.hoursPerDay},${app.monthlyKwh.toFixed(2)},${app.monthlyCost.toFixed(2)},${app.yearlyCost.toFixed(2)}\n`;
+        csv += `"${(/^[\s\u0000-\u001f]*[=+@-]|^[\t\r\n]/.test(app.name) ? "\u0027" + app.name : app.name).replace(/"/g, '""')}",${app.quantity},${app.wattage},${app.hoursPerDay},${app.monthlyKwh.toFixed(2)},${app.monthlyCost.toFixed(2)},${app.yearlyCost.toFixed(2)}\n`;
     });
 
     const totalMonthly = appliances.reduce((a, b) => a + parseFloat(b.monthlyCost), 0).toFixed(2);
@@ -555,6 +558,7 @@ function exportCSV() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /**
@@ -661,13 +665,13 @@ function loadSavedState() {
         }
 
         if (savedUsd) {
-            currentUsdExchange = parseFloat(savedUsd);
+            if (Number.isFinite(Number(savedUsd)) && Number(savedUsd)>0) currentUsdExchange = Number(savedUsd);
         } else if (savedCurrency) {
             currentUsdExchange = getExchangeRateForCurrency(savedCurrency, currentRate);
         }
 
         if (savedCo2) {
-            currentCo2Factor = parseFloat(savedCo2);
+            if (Number.isFinite(Number(savedCo2)) && Number(savedCo2)>=0) currentCo2Factor = Number(savedCo2);
         } else if (savedCurrency) {
             const match = COUNTRY_DATA.find(c => c.currency === savedCurrency);
             if (match && match.co2Factor) currentCo2Factor = match.co2Factor;
@@ -682,7 +686,7 @@ function loadSavedState() {
             currentCurrency = restoredCountry.currency;
             currentUsdExchange = restoredCountry.usdExchange;
 
-            document.getElementById('rateCurrencySymbol').textContent = currentCurrency;
+            const symbol = document.getElementById('rateCurrencySymbol'); if (symbol) symbol.textContent = currentCurrency;
         }
         // Sync dropdown selection if matching country exists
         const select = document.getElementById('locationSelect');
@@ -698,7 +702,8 @@ function loadSavedState() {
         }
 
         if (savedAppliances) {
-            appliances = JSON.parse(savedAppliances);
+            const parsed = JSON.parse(savedAppliances);
+            appliances = Array.isArray(parsed) ? parsed.filter(a => a && typeof a.name === 'string' && Number.isFinite(a.id) && Number.isFinite(a.wattage) && a.wattage > 0 && Number.isFinite(a.hoursPerDay) && a.hoursPerDay >= 0 && a.hoursPerDay <= 24 && Number.isInteger(a.quantity) && a.quantity > 0) : [];
             recalculateAll();
         }
     } catch(e) {}

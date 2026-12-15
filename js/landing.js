@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initLandingTheme() {
-    const savedTheme = localStorage.getItem('theme');
+    let savedTheme; try { savedTheme = localStorage.getItem('theme'); } catch(e) {}
     const isLight = savedTheme !== 'dark';
     if (isLight) {
         document.body.classList.add('light-mode');
@@ -20,7 +20,7 @@ function initLandingTheme() {
 
 function toggleLandingTheme() {
     const isLight = document.body.classList.toggle('light-mode');
-    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    try { localStorage.setItem('theme', isLight ? 'light' : 'dark'); } catch(e) {}
     updateLandingThemeIcons(isLight);
 }
 
@@ -46,65 +46,25 @@ const SAMPLE_APPLIANCES = {
         name: 'Air Conditioner (1.5 HP)',
         watts: 1500,
         hours: 8,
-        qty: 1,
-        dailyCost: '$1.92',
-        monthlyCost: '$57.60',
-        yearlyCost: '$691.20',
-        co2: '1,752 kg',
-        trees: '88 trees',
-        pv: '3.0 kWp',
-        inverter: '2.5 kVA',
-        battery: '6.0 kWh',
-        setup: '$2,800',
-        payback: '4.1 yrs'
+        qty: 1
     },
     tv: {
         name: 'LED Smart TV (110W)',
         watts: 110,
         hours: 6,
-        qty: 2,
-        dailyCost: '$0.21',
-        monthlyCost: '$6.34',
-        yearlyCost: '$76.03',
-        co2: '193 kg',
-        trees: '10 trees',
-        pv: '0.5 kWp',
-        inverter: '1.0 kVA',
-        battery: '2.5 kWh',
-        setup: '$950',
-        payback: '6.2 yrs'
+        qty: 2
     },
     fridge: {
         name: 'Refrigerator (180W)',
         watts: 180,
         hours: 24,
-        qty: 1,
-        dailyCost: '$0.69',
-        monthlyCost: '$20.74',
-        yearlyCost: '$248.83',
-        co2: '631 kg',
-        trees: '32 trees',
-        pv: '1.2 kWp',
-        inverter: '1.0 kVA',
-        battery: '2.5 kWh',
-        setup: '$1,400',
-        payback: '5.6 yrs'
+        qty: 1
     },
     heater: {
         name: 'Water Heater (2500W)',
         watts: 2500,
         hours: 3,
-        qty: 1,
-        dailyCost: '$1.20',
-        monthlyCost: '$36.00',
-        yearlyCost: '$432.00',
-        co2: '1,095 kg',
-        trees: '55 trees',
-        pv: '2.2 kWp',
-        inverter: '3.5 kVA',
-        battery: '5.0 kWh',
-        setup: '$2,300',
-        payback: '5.3 yrs'
+        qty: 1
     }
 };
 
