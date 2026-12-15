@@ -10,8 +10,11 @@ function estimateSolar(loads, settings = {}, rate = 0.16, exchange = 1) {
     const inverter = roundUp(peak*1.25/s.powerFactor,[1,1.5,2.5,3.5,5,7.5,10,15,20,30,40,50,60,80,100]);
     // Average daily demand proxy; actual backup depends on which loads run during outages.
     const battery = s.backup === 0 ? 0 : roundUp(daily*s.backup/24/(s.usable*s.batteryEfficiency),[2.5,3.5,5,7.5,10,15,20,30,40,50,60,80,100,120,150]);
-    const micro = daily<1;
-    const cost = (pv*(micro?220:250)+inverter*(micro?140:180)+battery*(micro?220:280)+(micro?60:daily<2.5?180:daily<5?300:400))*exchange;
+    // Generic planning assumptions, not country-specific market prices.
+    // Fixed mobilization plus capacity-dependent hardware/installation allowance.
+    const hardware = pv*250 + inverter*180 + battery*280;
+    const installation = 60 + hardware*0.20;
+    const cost = (hardware + installation)*exchange;
     const savings = daily*30*rate*s.offset;
     return {daily,pv,inverter,battery,cost,savings,payback:savings>0?cost/(daily*365*rate*s.offset):null};
 }
