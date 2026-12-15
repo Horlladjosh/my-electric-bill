@@ -260,8 +260,10 @@ function editAppliance(id) {
     document.getElementById('applianceCancel').hidden = false;
     document.querySelectorAll('.appliance-row-editing').forEach(row => row.classList.remove('appliance-row-editing'));
     document.getElementById(`appliance-row-${id}`)?.classList.add('appliance-row-editing');
-    document.getElementById('applianceFormTitle').focus({preventScroll: true});
-    document.getElementById('applianceFormCard').scrollIntoView({behavior: 'smooth', block: 'start'});
+    const field = document.getElementById('wattage');
+    field.focus({preventScroll: true});
+    field.select();
+    field.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center', inline: 'nearest'});
 }
 
 /**
