@@ -335,6 +335,65 @@ function recalculateAll() {
 /**
  * Update UI Elements & Layout Mode
  */
+function getEnergyRecommendations(loads, rate) {
+    const results = [];
+    for (const a of loads) {
+        const name = a.name.trim().toLowerCase();
+        const {wattage, quantity, hoursPerDay: hours} = a;
+        if (![wattage, quantity, hours].every(Number.isFinite) || wattage <= 0 || quantity <= 0 || hours <= 0 || hours > 24) continue;
+        let title, advice, kwh = 0;
+        if (['air conditioner (1.5 hp)', 'air conditioner', 'led smart tv', 'television', 'tv', 'ceiling fan', 'desktop pc'].includes(name) && hours >= 1) {
+            const cut = Math.min(name.startsWith('air conditioner') ? 2 : 1, hours / 2);
+            title = 'Reduce unnecessary ' + a.name + ' usage';
+            advice = 'If practical, use it ' + Number(cut.toFixed(2)) + ' fewer hours per day.';
+            kwh = wattage * quantity * cut * 30 / 1000;
+        } else if (/^incandescent (light )?bulbs?$/.test(name) && wattage >= 40) {
+            title = 'Switch to LED lighting';
+            advice = 'If an equivalent-brightness LED uses 80% less power, replace the incandescent bulbs.';
+            kwh = wattage * quantity * hours * 30 / 1000 * 0.8;
+        } else if (name === 'refrigerator') {
+            title = 'Improve refrigerator efficiency';
+            advice = 'Check door seals, keep vents clear and maintain a safe food-storage temperature.';
+        } else if (name === 'washing machine') {
+            title = 'Wash full loads';
+            advice = 'Use full loads and an efficient cycle where suitable for the fabric.';
+        } else if (name === 'water heater') {
+            title = 'Avoid unnecessary water heating';
+            advice = 'Reduce hot water waste without compromising safe water temperatures.';
+        } else if (['iron','electric iron'].includes(name)) {
+            title = 'Batch ironing';
+            advice = 'Iron clothes together to avoid repeated warm-up cycles.';
+        }
+        if (title) results.push({title, advice, kwh, cost: kwh * Math.max(0, Number(rate) || 0)});
+    }
+    return results.sort((a,b) => b.kwh-a.kwh).slice(0,3);
+}
+function renderEnergyRecommendations() {
+    const card = document.getElementById('energyRecommendations');
+    const list = document.getElementById('energyRecommendationsList');
+    if (!card || !list) return;
+    const items = getEnergyRecommendations(appliances, currentRate);
+    card.hidden = items.length === 0;
+    list.replaceChildren();
+    for (const item of items) {
+        const row = document.createElement('div');
+        row.style.cssText = 'padding:12px 0;border-bottom:1px solid var(--border-color, rgba(128,128,128,.2))';
+        const title = document.createElement('strong');
+        title.textContent = item.title;
+        const advice = document.createElement('p');
+        advice.className = 'input-hint';
+        advice.textContent = item.advice;
+        row.append(title, advice);
+        if (item.kwh > 0) {
+            const savings = document.createElement('p');
+            savings.style.cssText = 'font-weight:600;margin-top:6px';
+            savings.textContent = (item.cost > 0 ? 'Potential savings: ' + currentCurrency + formatNumber(item.cost.toFixed(2)) + '/mo · ' : 'Potential energy savings: ') + formatNumber(item.kwh.toFixed(2)) + ' kWh/mo';
+            row.append(savings);
+        }
+        list.append(row);
+    }
+}
+
 function updateUI() {
     const container = document.getElementById('dashboardContainer');
     const badge = document.getElementById('applianceCountBadge');
@@ -348,6 +407,7 @@ function updateUI() {
     }
 
     renderAppliancesList();
+    renderEnergyRecommendations();
     updateSummaryCards();
     updateEcoMetrics();
     updateSolarEstimates();
@@ -396,7 +456,7 @@ function renderAppliancesList() {
                 <tr>
                     <th>Appliance</th>
                     <th class="appliance-usage">Usage/day</th>
-                    <th style="text-align: right;">Cost/mo</th>
+                    <th style="text-align: right;">Cost/mo (${escapeHtml(currentCurrency)})</th>
                     <th class="appliance-actions-heading"><span class="action-sr-only">Actions</span></th>
                 </tr>
             </thead>
@@ -414,7 +474,7 @@ function renderAppliancesList() {
                                 <span class="appliance-sub">${app.wattage}W • ${app.hoursPerDay}h</span>
                             </td>
                             <td style="text-align: right; font-weight: 600;">
-                                ${currentCurrency}${formatNumber(app.monthlyCost.toFixed(2))}
+                                ${formatNumber(app.monthlyCost.toFixed(2))}
                             </td>
                             <td class="appliance-actions-cell">
                                 <div class="appliance-actions"><button type="button" class="appliance-action" onclick="editAppliance(${app.id})" title="Edit item" aria-label="Edit appliance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l5-1L21 7l-5-5L4 14z"/></svg></button><button type="button" class="appliance-action appliance-action-delete" onclick="removeAppliance(${app.id})" title="Remove item" aria-label="Remove appliance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button></div>
