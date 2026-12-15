@@ -1773,3 +1773,10 @@ body.menu-open {
 .appliance-table .appliance-cost, .appliance-table th.appliance-usage, .appliance-table td:nth-child(2) { width: 1%; white-space: nowrap; }
 .appliance-table .appliance-cost { font-variant-numeric: tabular-nums; padding-left: 6px; padding-right: 6px; }
 .appliance-table td:first-child { overflow-wrap: anywhere; }
+
+.appliance-table th.appliance-cost { white-space: normal; line-height: 1.2; }
+.appliance-cost-currency { display: block; }
+.appliance-table .appliance-cost { padding-inline: 4px; }
+.appliance-table .appliance-actions { gap: 0; }
+.appliance-table .appliance-action { width: 26px; flex-basis: 26px; }
+@media (max-width: 480px) { .appliance-table .appliance-action { width: 32px; flex-basis: 32px; } }

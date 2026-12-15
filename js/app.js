@@ -396,7 +396,7 @@ function renderAppliancesList() {
                 <tr>
                     <th>Appliance</th>
                     <th class="appliance-usage">Usage/day</th>
-                    <th class="appliance-cost" style="text-align: right;">Cost/mo (${escapeHtml(currentCurrency)})</th>
+                    <th class="appliance-cost" style="text-align: right;">Cost/mo <span class="appliance-cost-currency">(${escapeHtml(currentCurrency)})</span></th>
                     <th class="appliance-actions-heading"><span class="action-sr-only">Actions</span></th>
                 </tr>
             </thead>
